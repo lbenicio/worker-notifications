@@ -1,0 +1,44 @@
+"$schema" = "node_modules/wrangler/config-schema.json"
+name = "worker-notifications"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-06"
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "bash scripts/build.sh"
+
+[vars]
+NOTIFICATION_FROM = "no-reply@mail.lbenicio.dev"
+CONTACT_MANAGER_URL = "https://contact.admin.8536110.xyz"
+SUBSCRIBE_MANAGER_URL = "https://mail.admin.8536110.xyz"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["no-reply@mail.lbenicio.dev"]
+
+[[queues.consumers]]
+queue = "notifications"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 5
+max_concurrency = 5
+dead_letter_queue = "notifications-dead-letter"
+
+[[d1_databases]]
+binding = "NOTIFICATIONS_DB"
+database_name = "notifications"
+database_id = "62884760-a4ba-48dc-be3f-539e4d217c8e"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1

@@ -1,0 +1,38 @@
+name: Rust checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Format, lint, and build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust components and target
+        run: |
+          rustup component add rustfmt clippy
+          rustup target add wasm32-unknown-unknown
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Check WebAssembly target
+        run: cargo check --target wasm32-unknown-unknown --locked
+      - name: Write job summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## worker-notifications validation"
+            echo
+            echo "Format, Clippy, and WebAssembly checks: **${JOB_STATUS}**"
+          } >> "$GITHUB_STEP_SUMMARY"
