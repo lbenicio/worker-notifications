@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file. This project fo
 
 ## [Unreleased]
 
+
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - Create a private Rust Cloudflare Worker that consumes notification queue events, persists scoped in-app notifications, exposes a private manager service API, and optionally sends administrative email notifications.
